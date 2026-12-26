@@ -15,13 +15,35 @@ impl std.Show for Probability {
     }
 }
 
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+@derive(http.Api)
+service App {
+    @http.get(path: "/greeting")
+    fn get() -> str
+}
+
+layer AppLive:App {
+    fn get() -> str {
+        "hello!"
+    }
+}
+
+pub fn main() needs { std.sys.Host } fails { std.sys.IoError, http.RouteConflict } {
     // let _ = Probability(1.1) // compile error
     let _ = Probability(0.0)
     // let _ = EvenNumber(1) // compile error
     let _ = EvenNumber(2)
+
+    provide { std.sys.Host, App = AppLive, App.Http.App } {
+        http.serve(8080)?
+    }
 }
 
 test "prob" {
     assert Probability(0.0) == 0.0
+}
+
+test "get a greeting" {
+    provide { AppLive, App.Http.App, http.Call.Loopback } {
+        assert App.Http.Client { base: "http://local" }.get()? == "hello!"
+    }
 }
