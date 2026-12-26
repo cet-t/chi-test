@@ -1,0 +1,5 @@
+Package {
+    name: "chi"
+    version: "0.1.0"
+    entry: "chi.main"
+}

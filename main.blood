@@ -1,0 +1,27 @@
+namespace chi
+
+type Probability = f64 where self >= 0.0 && self <= 1.0
+
+fn Probability.from_f64(x: f64) -> Probability {
+    Probability(x)
+}
+
+/// 偶数のみ
+type EvenNumber = i64 where (self & 1) == 0;
+
+impl std.Show for Probability {
+    fn show(x: Self, mut s: str) {
+        std.text.push_f64_shortest(mut s, x)
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    // let _ = Probability(1.1) // compile error
+    let _ = Probability(0.0)
+    // let _ = EvenNumber(1) // compile error
+    let _ = EvenNumber(2)
+}
+
+test "prob" {
+    assert Probability(0.0) == 0.0
+}
